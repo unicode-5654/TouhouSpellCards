@@ -235,6 +235,7 @@
   .th-lightbox figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%}
   .th-lightbox img{max-width:94vw;max-height:84vh;border-radius:10px;box-shadow:0 30px 80px -20px #000;background:#0a0a10}
   .th-lightbox figcaption{color:#e8dfd0;font-size:13px;letter-spacing:.04em;text-align:center}
+  .th-lightbox .th-lb-fail{color:#e8dfd0;font-size:14px;padding:28px 32px;border:1px dashed #ffffff44;border-radius:10px}
   `;
 
   function injectStyle() {
@@ -249,11 +250,15 @@
   const lightbox = document.createElement('div');
   lightbox.className = 'th-lightbox';
   lightbox.hidden = true;
-  lightbox.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>';
+  lightbox.innerHTML = '<figure><img alt="" referrerpolicy="no-referrer"><div class="th-lb-fail" hidden>图片加载失败，点击任意处关闭</div><figcaption></figcaption></figure>';
 
   function closeLightbox() {
     lightbox.hidden = true;
-    lightbox.querySelector('img').removeAttribute('src');
+    const img = lightbox.querySelector('img');
+    img.removeAttribute('src');
+    img.hidden = false;
+    const fail = lightbox.querySelector('.th-lb-fail');
+    if (fail) fail.hidden = true;
     document.removeEventListener('keydown', onLightboxKey);
   }
   function onLightboxKey(e) {
@@ -262,8 +267,13 @@
   function openLightbox(url, caption) {
     if (!url) return;
     const img = lightbox.querySelector('img');
+    const fail = lightbox.querySelector('.th-lb-fail');
+    fail.hidden = true;
+    img.hidden = false;
+    img.alt = '';
+    img.onload = () => { img.hidden = false; fail.hidden = true; };
+    img.onerror = () => { img.hidden = true; fail.hidden = false; };
     img.src = url;
-    img.alt = caption || '';
     lightbox.querySelector('figcaption').textContent = caption || '';
     lightbox.hidden = false;
     document.addEventListener('keydown', onLightboxKey);
